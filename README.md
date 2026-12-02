@@ -195,7 +195,8 @@ GitHub Pages cachar filer i upp till 10 minuter, så en ändring kan dröja någ
 - Vit text ligger på den mörkare orangea färgen `#b54d00` (kontrast minst 4,5:1); den ljusare `#e6670c` används bara för ramar och fokus.
 
 ## Ändringar
-- 1.3.0: "Välj annan bild" (input type=file, image/*) ersätter den automatiska skärmbilden när adaptern har `pickImage`; "Ta bort skärmbilden" finns kvar. En liten pratbubbla bredvid Skicka/Avbryt förifyller "Om feedbackrutan: " och väljer "Gäller hela appen", så att man enkelt kan lämna feedback på själva rutan (Christian 2026-12-02, GlasFlow-feedback d6ca914f och 05d35403).
+- 1.2.3: samma innehåll som 1.3.0 men versionen heter 1.2.3, eftersom alla appar bara startar delen när versionen börjar på 1.2 (`/^1\.2\./`). Med 1.3.0 visades appens reservknapp i stället för Hjälp-knappen. Nya funktioner som är bakåtkompatibla får därför bara höja sista siffran; första och andra siffran höjs bara tillsammans med en ändring i alla appars versionskontroll.
+- 1.3.0 (ersatt av 1.2.3): "Välj annan bild" (input type=file, image/*) ersätter den automatiska skärmbilden när adaptern har `pickImage`; "Ta bort skärmbilden" finns kvar. En liten pratbubbla bredvid Skicka/Avbryt förifyller "Om feedbackrutan: " och väljer "Gäller hela appen", så att man enkelt kan lämna feedback på själva rutan (Christian 2026-12-02, GlasFlow-feedback d6ca914f och 05d35403).
 - 1.2.2: knappen "Gör en plan av texten" är borttagen (Daniel 2026-11-23). Planen görs när man pratar in; en skriven rättelse skriver om planen när man skickar, och skriven text utan inspelning skickas som förut.
 - 1.0.1: tangentbordet i appen kan aldrig låsas om `showModal()` misslyckas; bättre kontrast för vit text på orange; README om att ta bort `iris.js` och appens egen knapp.
 
