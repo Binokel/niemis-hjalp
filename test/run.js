@@ -590,6 +590,12 @@ function staticChecks() {
     const hits = banned.filter((w) => src.includes(w));
     ok(hits.length === 0, "förbjudet: " + hits.join(", "));
   });
+  test("versionen börjar på 1.2 (apparna startar bara 1.2.x)", async () => {
+    const m = src.match(/var VERSION = "([^"]+)"/);
+    ok(m, "VERSION saknas");
+    ok(/^1\.2\.\d+$/.test(m[1]), "VERSION " + m[1] + " – apparna kräver /^1\\.2\\./");
+  });
+
   test("storleken är under 44 kB", async () => {
     const size = Buffer.byteLength(src);
     ok(size < 44 * 1024, size + " byte");
