@@ -8,7 +8,7 @@
   "use strict";
   if (window.NiemisHjalp && window.NiemisHjalp.version) return;
 
-  var VERSION = "1.2.2";
+  var VERSION = "1.3.0";
   var IRIS_URL = "https://northern-lens-learning-quest.lovable.app/fraga?inbaddad=1&app=";
   var Z = 2147483000;
   var STATUS = {
@@ -69,6 +69,8 @@
     );
   }
   var ICON_HELP = icon('<circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><path d="M12 17h.01"/>');
+  var ICON_FB = icon('<path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/><path d="M12 7v2"/><path d="M12 13h.01"/>');
+  var OM = "Om feedbackrutan: ";
   var ICON_CLOSE = icon('<path d="M18 6 6 18"/><path d="m6 6 12 12"/>');
 
   function popShow(el) {
@@ -188,6 +190,7 @@
     ".shot{margin-top:14px;padding:10px;border:1px solid var(--line);border-radius:10px}" +
     ".shot img{display:block;max-width:100%;max-height:220px;margin:0 auto 8px;border-radius:6px;border:1px solid var(--line)}" +
     ".row{display:flex;gap:8px;flex-wrap:wrap;margin-top:16px}" +
+    ".om{margin-left:auto;width:48px;padding:0;display:grid;place-items:center;color:var(--muted)}" +
     ".b{min-height:48px;padding:0 18px;border-radius:10px;border:1px solid var(--line);background:transparent;color:var(--fg);" +
     "font-weight:600;cursor:pointer}" +
     ".b:hover{background:var(--hover)}" +
@@ -554,25 +557,29 @@
     general.checked = !!draft.general;
     var shotBox = null;
     var shotNote = h("p", { class: "hint", hidden: true, text: "Skärmbilden skickas bara när feedbacken gäller den här sidan." });
-    if (shot) {
+    // Egen bild bara med pickImage i adaptern (Christian 2026-12-02).
+    var pick = !!a.pickImage;
+    var img = h("img", { alt: "Bilden som skickas med" });
+    var file = h("input", { type: "file", accept: "image/*", hidden: true });
+    var pickBtn = h("button", { type: "button", class: "b", on: { click: function () { file.click(); } } });
+    var rm = h("button", { type: "button", class: "b", text: "Ta bort skärmbilden", on: { click: function () { setShot(null); } } });
+    function setShot(b) {
+      shot = b;
       if (shotUrl) URL.revokeObjectURL(shotUrl);
-      shotUrl = URL.createObjectURL(shot);
-      shotBox = h("div", { class: "shot" }, [
-        h("img", { src: shotUrl, alt: "Skärmbild av sidan" }),
-        h("button", {
-          type: "button",
-          class: "b",
-          text: "Ta bort skärmbilden",
-          on: {
-            click: function () {
-              shot = null;
-              shotBox.remove();
-              shotNote.hidden = true;
-            },
-          },
-        }),
-      ]);
+      shotUrl = b ? URL.createObjectURL(b) : null;
+      if (shotUrl) img.src = shotUrl;
+      img.hidden = rm.hidden = !b;
+      pickBtn.textContent = b ? "Välj annan bild" : "Välj bild";
+      if (!b && !pick && shotBox) shotBox.remove();
+      if (shotBox) sync();
     }
+    file.addEventListener("change", function () {
+      var f = file.files && file.files[0];
+      file.value = "";
+      if (f && /^image\//.test(f.type)) setShot(f);
+    });
+    setShot(shot);
+    if (shot || pick) shotBox = h("div", { class: "shot" }, [img, h("div", { class: "row" }, [pick ? pickBtn : null, rm]), pick ? file : null]);
     var sync = function () {
       if (shotBox) shotBox.hidden = general.checked;
       shotNote.hidden = !(shot && general.checked);
@@ -695,7 +702,14 @@
       shotNote,
       selWrap,
       err,
-      h("div", { class: "row" }, [send, h("button", { type: "button", class: "b", text: "Avbryt", on: { click: closeDialog } })]),
+      h("div", { class: "row" }, [send, h("button", { type: "button", class: "b", text: "Avbryt", on: { click: closeDialog } }),
+        // Feedback på rutan (Christian 2026-12-02)
+        h("button", { type: "button", class: "b om", title: "Feedback på feedbackrutan", html: ICON_FB, on: { click: function () {
+            if (ta.value.indexOf(OM) !== 0) ta.value = OM + ta.value;
+            general.checked = true;
+            sync();
+            ta.focus();
+          } } })]),
     ]);
     dlgBody.appendChild(form);
     formRefs = { ta: ta, general: general, sel: null };

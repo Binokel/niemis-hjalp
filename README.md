@@ -44,6 +44,7 @@ window.NiemisHjalp.init({
     reporters() {},             // valfri => Promise<Array<{ id, name }>>, tom lista = personligt konto
     transcribe(ljud) {},        // valfri => Promise<string>, tal till text (t.ex. OpenAI via appens serverfunktion)
     makePlan(turns, route) {},  // valfri => Promise<{ title, problem, location, solution, questions }>, hela planen skrivs om
+    pickImage: true,            // valfri: visar "Välj annan bild"/"Välj bild" så att användaren kan välja en egen bild
   },
 });
 ```
@@ -51,6 +52,7 @@ window.NiemisHjalp.init({
 - `status` är en av `ny`, `redo_att_testa`, `godkand` och `ateroppnad`.
 - `route` är bara sökvägen (`location.pathname`), aldrig frågesträngen.
 - `screenshot` är `null` när feedbacken gäller hela appen eller när användaren tog bort bilden.
+- Med `pickImage` kan `screenshot` vara en bild som användaren själv valt (en `File`, t.ex. `image/jpeg`) i stället för den automatiska skärmbilden. Slå bara på det i appar där adaptern laddar upp bilden på samma väg som skärmbilden. Appar som begränsar den automatiska skärmbilden (t.ex. Förmätningen med en tillåtelselista och Anamnesportalen utan skärmbild) får välja själva; utan `pickImage` är allt som förut.
 - `reporterId` är `null` om appen inte har `reporters` eller om listan är tom.
 - Kasta ett fel eller svara `{ ok: false, message }` så visar delen meddelandet för användaren.
 
@@ -193,6 +195,7 @@ GitHub Pages cachar filer i upp till 10 minuter, så en ändring kan dröja någ
 - Vit text ligger på den mörkare orangea färgen `#b54d00` (kontrast minst 4,5:1); den ljusare `#e6670c` används bara för ramar och fokus.
 
 ## Ändringar
+- 1.3.0: "Välj annan bild" (input type=file, image/*) ersätter den automatiska skärmbilden när adaptern har `pickImage`; "Ta bort skärmbilden" finns kvar. En liten pratbubbla bredvid Skicka/Avbryt förifyller "Om feedbackrutan: " och väljer "Gäller hela appen", så att man enkelt kan lämna feedback på själva rutan (Christian 2026-12-02, GlasFlow-feedback d6ca914f och 05d35403).
 - 1.2.2: knappen "Gör en plan av texten" är borttagen (Daniel 2026-11-23). Planen görs när man pratar in; en skriven rättelse skriver om planen när man skickar, och skriven text utan inspelning skickas som förut.
 - 1.0.1: tangentbordet i appen kan aldrig låsas om `showModal()` misslyckas; bättre kontrast för vit text på orange; README om att ta bort `iris.js` och appens egen knapp.
 

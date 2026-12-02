@@ -369,6 +369,68 @@ async function extra(browser) {
     await ctx.close();
   });
 
+  await test("egen bild: välja annan bild, ta bort, välja igen, och feedback på rutan", async () => {
+    const ctx = await browser.newContext({ ...devices["iPhone 13"] });
+    ctx.setDefaultTimeout(5000);
+    const page = await ctx.newPage();
+    await page.goto(PAGE + "?egenbild=1&personer=0");
+    await page.click(sel.button);
+    await page.click(sel.item("Ge feedback"));
+    await page.locator(sel.dialog).waitFor({ state: "visible" });
+    const pick = H + ' .shot button:has-text("Välj annan bild")';
+    ok(await page.locator(pick).isVisible(), "knappen Välj annan bild saknas");
+    ok(await page.locator(H + ' .shot button:has-text("Ta bort skärmbilden")').isVisible(), "Ta bort skärmbilden saknas");
+    const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAYAAAAfFcSJAAAADUlEQVR42mNk+M9QDwADhgGAWjR9awAAAABJRU5ErkJggg==", "base64");
+    const choose = async (name, type) => {
+      const chooser = page.waitForEvent("filechooser");
+      await page.click(H + ' .shot button:has-text("Välj")');
+      await (await chooser).setFiles({ name: name, mimeType: type, buffer: png });
+    };
+    await choose("egen.jpg", "image/jpeg");
+    await page.screenshot({ path: path.join(SHOTS, "iphone-egen-bild.png") });
+    await page.click(H + ' .shot button:has-text("Ta bort skärmbilden")');
+    ok(!(await page.locator(H + " .shot img").isVisible()), "bilden syns efter Ta bort");
+    ok(await page.locator(H + ' .shot button:has-text("Välj bild")').isVisible(), "Välj bild saknas efter Ta bort");
+    await choose("telefon.jpg", "image/jpeg");
+    ok(await page.locator(H + " .shot img").isVisible(), "vald bild visas inte");
+    await page.fill(sel.text, "Egen bild");
+    await page.click(H + " button[type=submit]");
+    await page.locator(H + ' .ok:has-text("Din feedback har skickats")').waitFor();
+    const s = (await calls(page, "submit"))[0];
+    ok(s.screenshot && s.screenshot.type === "image/jpeg" && s.screenshot.size === png.length, "fel bild: " + JSON.stringify(s.screenshot));
+    await page.click(H + ' .ok button:has-text("Stäng")');
+    // Pratbubblan: förifyller texten, gäller hela appen, ingen bild
+    await page.click(sel.button);
+    await page.click(sel.item("Ge feedback"));
+    await page.locator(sel.dialog).waitFor({ state: "visible" });
+    await page.click(H + ' button[title="Feedback på feedbackrutan"]');
+    await page.click(H + ' button[title="Feedback på feedbackrutan"]');
+    ok((await page.inputValue(sel.text)) === "Om feedbackrutan: ", "förifylld text: " + (await page.inputValue(sel.text)));
+    ok((await shadowActive(page)) === "textarea#bh-text", "fokus hamnade inte i texten");
+    await page.keyboard.type("Knapparna är för små.");
+    await page.screenshot({ path: path.join(SHOTS, "iphone-feedback-pa-rutan.png") });
+    await page.click(H + " button[type=submit]");
+    await page.locator(H + ' .ok:has-text("Din feedback har skickats")').waitFor();
+    const s2 = (await calls(page, "submit"))[1];
+    ok(s2.text === "Om feedbackrutan: Knapparna är för små." && s2.general === true && s2.screenshot === null, "fel: " + JSON.stringify(s2));
+    await ctx.close();
+  });
+
+  await test("utan pickImage: ingen bildväljare, borttagen skärmbild försvinner helt", async () => {
+    const ctx = await browser.newContext({ viewport: { width: 1280, height: 800 } });
+    ctx.setDefaultTimeout(5000);
+    const page = await ctx.newPage();
+    await page.goto(PAGE + "?personer=0");
+    await page.click(sel.button);
+    await page.click(sel.item("Ge feedback"));
+    await page.locator(sel.dialog).waitFor({ state: "visible" });
+    ok((await page.locator(H + ' .shot button:has-text("Välj")').count()) === 0, "bildväljare utan pickImage");
+    ok((await page.locator(H + ' .shot input[type=file]').count()) === 0, "filfält utan pickImage");
+    await page.click(H + ' .shot button:has-text("Ta bort skärmbilden")');
+    ok((await page.locator(H + " .shot").count()) === 0, "rutan för skärmbild finns kvar");
+    await ctx.close();
+  });
+
   await test("mörkt läge och app utan skärmbild och personväljare", async () => {
     const ctx = await browser.newContext({ ...devices["iPhone 13"], colorScheme: "dark" });
     ctx.setDefaultTimeout(5000);
