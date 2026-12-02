@@ -135,6 +135,7 @@
           return new Promise(function (r) { setTimeout(function () { c.toBlob(r, 'image/png'); }, delay); });
         };
       }
+      if (q.get('egenbild') === '1') feedback.pickImage = true;
       if (q.get('personer') !== '0') {
         feedback.reporters = function () { return Promise.resolve([{ id: 'p1', name: 'Anna Testsson' }, { id: 'p2', name: 'Bo Provare' }]); };
       }
