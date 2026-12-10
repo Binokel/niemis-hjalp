@@ -95,6 +95,12 @@ async function suite(browser, label, contextOptions) {
     ok(label === "Hjälp, 2 redo att testa", "aria-label: " + label);
     const bg = await page.locator(H + " .badge").evaluate((el) => getComputedStyle(el).backgroundColor);
     ok(bg === "rgb(181, 77, 0)", "inte orange (#b54d00, kontrast för vit text): " + bg);
+    // Siffran ska stå mitt i rutan (Daniel 2026-12-10): radhöjden = höjden utan den vita kanten.
+    const mid = await page.locator(H + " .badge").evaluate((el) => {
+      const cs = getComputedStyle(el);
+      return parseFloat(cs.lineHeight) + parseFloat(cs.borderTopWidth) + parseFloat(cs.borderBottomWidth) - parseFloat(cs.height);
+    });
+    ok(Math.abs(mid) < 0.5, "siffran står inte mitt i rutan (radhöjd + kant ≠ höjd): " + mid);
   });
 
   await test("menyn öppnas med aria-expanded, piltangenter och Escape", async () => {
