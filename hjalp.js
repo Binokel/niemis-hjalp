@@ -8,7 +8,7 @@
   "use strict";
   if (window.NiemisHjalp && window.NiemisHjalp.version) return;
 
-  var VERSION = "1.2.3";
+  var VERSION = "1.2.4";
   var IRIS_URL = "https://northern-lens-learning-quest.lovable.app/fraga?inbaddad=1&app=";
   var Z = 2147483000;
   var STATUS = {
@@ -150,7 +150,7 @@
     "@media (min-width:768px){.fab{bottom:calc(var(--bd) + env(safe-area-inset-bottom))}" +
     ".fab button{width:auto;padding:0 20px 0 14px}.fab .lbl{display:inline}}" +
     ".badge{position:absolute;top:-6px;right:-6px;min-width:22px;height:22px;padding:0 6px;border-radius:999px;" +
-    "background:var(--orange-strong);color:#fff;font:700 12px/22px system-ui,sans-serif;text-align:center;border:2px solid #fff}" +
+    "background:var(--orange-strong);color:#fff;font:700 12px/18px system-ui,sans-serif;text-align:center;border:2px solid #fff}" +
     "button:focus{outline:none}button:focus-visible,select:focus-visible,textarea:focus-visible,input:focus-visible" +
     "{outline:3px solid var(--orange);outline-offset:2px}" +
     ".menu{right:calc(16px + env(safe-area-inset-right));bottom:calc(var(--bm) + 60px + env(safe-area-inset-bottom));" +
